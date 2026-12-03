@@ -149,7 +149,8 @@ itself does not need Nix: without Nix, install ai-sandbox with its own installer
   `render-seed`, `render-package`, `render-nix-only`, `pi-package-manifest`, `pi-install-smoke`,
   `readme-sections`, `existing-flake-example`, `web-search`, `actor-subagents`
   (the upstream suite of the patched build), `typecheck-actor-subagents`,
-  `actor-subagents-module`, `quota-wait-module`, `npm-deps`, `typecheck-harness`, `pi-request-abort`
+  `actor-subagents-module`, `quota-wait-module`, `quota-wait-settings`
+  (the written settings parse under the extension's own parser), `npm-deps`, `typecheck-harness`, `pi-request-abort`
   (pi does not send a request a provider hook holds when the turn stops meanwhile,
   against nixpkgs' pi and the upstream release the input `pi-upstream` pins, both Node builds;
   a Bun-compiled pi is not run here).

@@ -114,6 +114,8 @@
         name = "actor-subagents";
         src = actorSubagentsTs;
       };
+      # The settings file the quota-wait option writes is one the extension's parser accepts.
+      quota-wait-settings = import ./quota-wait-settings.nix {inherit pkgs lib self home-manager;};
       # pi does not send a request a provider hook holds when the turn stops meanwhile.
       pi-request-abort = import ./pi-request-abort {
         inherit pkgs lib;

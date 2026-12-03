@@ -15,7 +15,7 @@
   stub = name: pkgs.writeShellScriptBin name "exit 0";
 
   piModule = import ../modules/home-manager/flake-module.nix {
-    inherit (inputs) pi-question pi-session-name pi-claude-auth pi-actor-subagents;
+    inherit (inputs) pi-question pi-session-name pi-claude-auth pi-actor-subagents pi-quota-wait;
     piWeb = ../packages/pi-web;
     aiSandbox = inputs.ai-sandbox.homeModules.default;
   };

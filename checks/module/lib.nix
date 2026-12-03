@@ -12,7 +12,7 @@
   sandbox = import "${inputs.ai-sandbox}/checks/module/lib.nix" {inherit pkgs lib home-manager;};
 
   piModule = import ../../modules/home-manager/flake-module.nix {
-    inherit (inputs) pi-question pi-session-name pi-claude-auth pi-actor-subagents;
+    inherit (inputs) pi-question pi-session-name pi-claude-auth pi-actor-subagents pi-quota-wait;
     aiSandbox = inputs.ai-sandbox.homeModules.default;
     inherit piWeb;
   };

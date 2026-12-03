@@ -9,6 +9,7 @@
     ./settings.nix
     ./claude-auth.nix
     ./actor-subagents.nix
+    ./quota-wait.nix
     ./extensions.nix
     ./search.nix
     ./search-local.nix

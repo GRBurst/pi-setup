@@ -24,6 +24,7 @@ in {
   search-local-run = import ./search-local-run.nix {inherit lib pkgs piLib;};
   web = import ./web.nix {inherit lib piLib;};
   actor-subagents-module = import ./actor-subagents.nix {inherit lib inputs piLib actorPackage;};
+  quota-wait-module = import ./quota-wait.nix {inherit lib piLib;};
 
   fixtures = mkAssertionCheck "pi-setup-fixtures" [
     {

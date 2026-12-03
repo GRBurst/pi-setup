@@ -67,7 +67,7 @@
       };
   in {
     homeModules.default = import ./modules/home-manager/flake-module.nix {
-      inherit pi-question pi-session-name pi-claude-auth pi-actor-subagents;
+      inherit pi-question pi-session-name pi-claude-auth pi-actor-subagents pi-quota-wait;
       piWeb = ./packages/pi-web;
       aiSandbox = ai-sandbox.homeModules.default;
     };

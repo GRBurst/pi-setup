@@ -143,6 +143,22 @@
         "type": "github"
       }
     },
+    "pi-quota-wait": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795876054,
+        "narHash": "sha256-zN/GAwZDKXKTvkisxPjR9okcm/5JzW66yCF+0Ofcax0=",
+        "owner": "GRBurst",
+        "repo": "pi-quota-wait",
+        "rev": "bfd5a1d66c1d7ec2da12a670d2e2fe1788eb53ff",
+        "type": "github"
+      },
+      "original": {
+        "owner": "GRBurst",
+        "repo": "pi-quota-wait",
+        "type": "github"
+      }
+    },
     "pi-session-name": {
       "flake": false,
       "locked": {
@@ -188,6 +204,7 @@
         "pi-actor-subagents": "pi-actor-subagents",
         "pi-claude-auth": "pi-claude-auth",
         "pi-question": "pi-question",
+        "pi-quota-wait": "pi-quota-wait",
         "pi-session-name": "pi-session-name",
         "pi-upstream": "pi-upstream"
       }

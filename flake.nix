@@ -34,6 +34,12 @@
       url = "github:fdietze/pi-actor-subagents/6fa47dad8e66bca3e5cf0fcb94fde771e3536637";
       flake = false;
     };
+    # Turns an exhausted subscription quota window into a timed pause and resume
+    # (`programs.pi.quotaWait`); locked, never bumped blind.
+    pi-quota-wait = {
+      url = "github:GRBurst/pi-quota-wait";
+      flake = false;
+    };
     # Check-only, never in a module or package: pi 1.7.0 (tag v1.7.0) from its own flake, for the
     # pi-request-abort check, beside nixpkgs' pi-coding-agent.
     pi-upstream.url = "github:earendil-works/pi/fb0fe823539f6d04850f6e34748c01f01f212e1f";
@@ -48,6 +54,7 @@
     pi-session-name,
     pi-claude-auth,
     pi-actor-subagents,
+    pi-quota-wait,
     pi-upstream,
   }: let
     systems = ["x86_64-linux" "aarch64-linux"];

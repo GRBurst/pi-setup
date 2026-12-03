@@ -23,14 +23,15 @@ a disjoint union; a duplicate check name is an evaluation error):
 - module: behaviour of the Home Manager module against fixture users
   (`settings`, `claude-auth`, `extensions`, `search`, `search-local`,
   `search-local-run`, `web`, `fixtures`,
-  `agent-web-prune`, `actor-subagents-module`);
+  `agent-web-prune`, `actor-subagents-module`, `quota-wait-module`);
 - render: committed non-Nix artifacts equal the Nix output (`render-seed`,
   `render-package`), and a Nix-only extension never reaches them (`render-nix-only`);
 - package: the pi package installs and loads (`pi-package-manifest`,
   `pi-install-smoke`, `existing-flake-example`);
 - extension: extension code under `node --test`, offline: the repository's own
   (`web-search`) and the patched actor-subagents' upstream suite (`actor-subagents`),
-  its type check (`typecheck-actor-subagents`), their toolchain (`npm-deps`,
+  its type check (`typecheck-actor-subagents`), the settings the quota-wait option
+  writes, under the extension's own parser (`quota-wait-settings`), their toolchain (`npm-deps`,
   `typecheck-harness`) and the pi premise its request hooks rest on, against
   nixpkgs' pi and the `pi-upstream` release (`pi-request-abort`);
 - shell: `shellcheck` and the workflow lint (`actionlint`);

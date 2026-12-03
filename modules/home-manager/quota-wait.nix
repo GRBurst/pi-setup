@@ -31,7 +31,8 @@ in {
       description = ''
         Merged into `<agentDir>/quota-wait/settings.json`, next to `enabled = true`, which
         `enable` owns. The keys, their defaults and ranges are the extension's
-        (the settings page of pi-quota-wait); an invalid file switches the extension off.
+        (the settings page of pi-quota-wait, https://github.com/GRBurst/pi-quota-wait); an invalid
+        file switches the extension off.
       '';
     };
   };
@@ -52,7 +53,7 @@ in {
       path = "${q.src}/extensions/quota-wait";
       checkPath = "${q.src}/extensions/quota-wait/index.ts";
       input = "pi-quota-wait";
-      # Children hit the same quota window;.
+      # Children hit the same quota window: they wait with the parent.
       forChildren = true;
       description = "Turns an exhausted subscription quota window with a known reset into a timed pause and resume: holds the failed turn, waits for the reset, resumes without an extra transcript message.";
     };

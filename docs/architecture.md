@@ -4,8 +4,8 @@
 
 The pi coding agent as a set of resources: pi extensions, the settings
 seed, the pi-web package and its helper scripts, and (Nix-only) a patched build of
-pi-actor-subagents. It is a pi package (installable
-without Nix with `pi install`) and a Home Manager module (`programs.pi`) for users
+pi-actor-subagents and the quota-wait extension's settings. It is a pi package
+(installable without Nix with `pi install`) and a Home Manager module (`programs.pi`) for users
 of Nix. Nix is first-class: the module's extension registry is the source for the
 package manifest and the settings seed, so both routes ship the same resource set.
 
@@ -48,7 +48,8 @@ patches/pi-actor-subagents/       its patches and the upstream's LICENSE (see NO
 examples/existing-flake/          the example flake for an existing Home Manager flake (README, `existing-flake-example`)
 scripts/                          the two helper scripts (kept byte-stable; covered by `agent-web-prune` and as `writeShellApplication`)
 checks/                           module/ (behaviour), render, package, leaks, meta checks, web-search/ (the extension's tests),
-                                  actor-subagents/ (the patched build's upstream suite), npm/ and typecheck/ (their toolchain)
+                                  actor-subagents/ (the patched build's upstream suite), npm/ and typecheck/ (their toolchain),
+                                  quota-wait-settings.nix (the settings file under the extension's parser)
 ```
 
 ## Resources and render
@@ -139,7 +140,9 @@ any other repository.
   says so. Its settings file is the one place children's extensions are named
   (`childExtensions`, from the registry's `forChildren`; with the economics bridge, the
   economics module's list).
-- **Quota-wait is Nix-only too.** `programs.pi.quotaWait` writes the extension's settings file and
-  registers it for children (`forChildren`); the render skips it like the actor. The extension
-  owns the keys and their validation: a check runs its own parser, with bare node, on the file
-  the module writes.
+- **AD21 Quota-wait is Nix-only (AD8, AD20).** `programs.pi.quotaWait` writes the extension's
+  settings file and registers it for children (`forChildren`); the render skips it like the
+  actor. The extension owns the keys and their validation: a check runs its own parser, with
+  bare node, on the file the module writes. The registry links by name, so quota-wait loads in
+  name order, not last; acceptable, because the `turn_end` handlers of the extensions that load
+  before it (the router's among them) are trivial and cannot hide or reorder what quota-wait sees.

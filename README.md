@@ -122,7 +122,9 @@ economics bridge (`homeModules.piEconomics`), the
 the patched actor-subagents (`programs.pi.actorSubagents`: a build of the upstream extension
 with the patches under `patches/pi-actor-subagents`; without it, an extension that needs its
 `globalThis.__subagentsApi_v1` finds none and says so),
-quota-wait (`programs.pi.quotaWait`: an exhausted subscription quota window with a known reset becomes a timed pause and resume; the extension has no `pi install` route here),
+quota-wait (`programs.pi.quotaWait`: an exhausted subscription quota window with a
+known reset becomes a timed pause and resume; the extension has no `pi install`
+route here),
 and the settings link, seed and reclaim that `settings.manage` controls. The sandbox
 itself does not need Nix: without Nix, install ai-sandbox with its own installer
 (`scripts/install.sh install`); its `pi` profile runs this package.
@@ -151,7 +153,8 @@ itself does not need Nix: without Nix, install ai-sandbox with its own installer
   `readme-sections`, `existing-flake-example`, `web-search`, `actor-subagents`
   (the upstream suite of the patched build), `typecheck-actor-subagents`,
   `actor-subagents-module`, `quota-wait-module`, `quota-wait-settings`
-  (the written settings parse under the extension's own parser), `npm-deps`, `typecheck-harness`, `pi-request-abort`
+  (the written settings parse under the extension's own parser), `npm-deps`,
+  `typecheck-harness`, `pi-request-abort`
   (pi does not send a request a provider hook holds when the turn stops meanwhile,
   against nixpkgs' pi and the upstream release the input `pi-upstream` pins, both Node builds;
   a Bun-compiled pi is not run here).
@@ -159,7 +162,8 @@ itself does not need Nix: without Nix, install ai-sandbox with its own installer
 
 Inputs: `nixpkgs`, `home-manager` (both followed by consumers),
 `ai-sandbox`, and the extension sources `pi-question`, `pi-session-name`,
-`pi-claude-auth`, `pi-actor-subagents` (pinned by revision in the URL, `flake = false`) and `pi-quota-wait` (`flake = false`, pinned by the lock);
+`pi-claude-auth`, `pi-actor-subagents` (pinned by revision in the URL,
+`flake = false`) and `pi-quota-wait` (`flake = false`, pinned by the lock);
 `pi-upstream` (pi's own flake at a release revision) serves the checks only: only they and
 `nix flake archive` fetch it, and a consumer's lock gains its three nodes.
 The `ai-sandbox` input is `github:GRBurst/ai-sandbox`.
@@ -176,7 +180,7 @@ no default. `extensions.<name>.*` describes one registry entry.
 | `actorSubagents.package` | this repository's `actor-subagents` | The patched source (`packages.<system>.actor-subagents`: the upstream input with the patches under `patches/pi-actor-subagents`). `passthru.spawnPolicyApi` is the API version it provides (1: the spawn policy; 2: also `spawn`/`kill`, child tools and cwd; 3: also per-request hooks, response callback, usage, tool-result and hook events, lean-child options). Children restored after a pi restart get no policy call (no request hooks). Restart pi after upgrading it: `/reload` keeps the API object an older build installed. |
 | `actorSubagents.settings` | `{ }` | Merged into `<agentDir>/actor-subagents/settings.json` (`maxAgents`, `maxSpawnDepth`, `errorNoticeGraceMs`). `childExtensions` there is always the registry's (the link paths of the `forChildren` entries; with the economics bridge, the economics module's list); setting it here is an assertion error. |
 | `quotaWait.enable` | `false` | quota-wait (Nix-only): an exhausted subscription quota window with a known reset becomes a timed pause and resume instead of a failed run. Writes `<agentDir>/quota-wait/settings.json`; registry entry `quota-wait`, loaded by background children too. |
-| `quotaWait.settings` | `{ }` | Merged into `<agentDir>/quota-wait/settings.json` next to `enabled = true` (set by `enable`; setting it here is an assertion error). Keys, defaults and ranges: the settings page of pi-quota-wait; an invalid file switches the extension off. |
+| `quotaWait.settings` | `{ }` | Merged into `<agentDir>/quota-wait/settings.json` next to `enabled = true` (set by `enable`; setting it here is an assertion error). Keys, defaults and ranges: the settings page of pi-quota-wait (`https://github.com/GRBurst/pi-quota-wait`); an invalid file switches the extension off. |
 | `agentDir` | `".pi/agent"` | pi's agent dir, relative to the home directory (`PI_CODING_AGENT_DIR`). The economics bridge forwards it. |
 | `builtinExtensions.question.enable` | `true` | Link the `question` extension: a question tool in a bottom dock, withheld from children. |
 | `builtinExtensions.sessionName.enable` | `true` | Link the `session-name` extension: names the session so the tab title, selector and footer show what is worked on. |

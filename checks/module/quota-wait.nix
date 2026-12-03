@@ -5,7 +5,7 @@
   lib,
   piLib,
 }: let
-  inherit (piLib) mkAssertionCheck piFixtureWith;
+  inherit (piLib) mkAssertionCheck piFixtureWith piFailedWith;
 
   on = extra:
     piFixtureWith {
@@ -45,5 +45,17 @@ in
         }
         && textAt ".pi/agent/quota-wait/settings.json" custom == null;
       message = "quota-wait: settings merge into the settings file, which follows agentDir";
+    }
+    {
+      condition =
+        piFailedWith {
+          programs.pi.quotaWait = {
+            enable = true;
+            settings.enabled = false;
+          };
+        }
+        == ["pi-setup: programs.pi.quotaWait.settings.enabled is set by programs.pi.quotaWait.enable"]
+        && piFailedWith {programs.pi.quotaWait.enable = true;} == [];
+      message = "quota-wait: setting settings.enabled fails the assertion; the default configuration fails none";
     }
   ]

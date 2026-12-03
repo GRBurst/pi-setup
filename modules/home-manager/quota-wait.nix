@@ -36,6 +36,13 @@ in {
   };
 
   config = lib.mkIf (cfg.enable && q.enable) {
+    assertions = [
+      {
+        assertion = !(q.settings ? enabled);
+        message = "pi-setup: programs.pi.quotaWait.settings.enabled is set by programs.pi.quotaWait.enable";
+      }
+    ];
+
     # One writer; literal text, so the checks read it back with fromJSON.
     home.file."${cfg.agentDir}/quota-wait/settings.json".text =
       builtins.toJSON (q.settings // {enabled = true;});

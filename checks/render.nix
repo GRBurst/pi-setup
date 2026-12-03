@@ -24,14 +24,19 @@ in {
   render-package = mk "render-package" ["package.json"];
 
   # A Nix-only extension never reaches the package: with the patched actor-subagents on in the
-  # render fixture, the manifest is F_P's.
+  # render fixture, the manifest is F_P's; likewise quota-wait.
   render-nix-only = let
     withActor = render.fpWith {programs.pi.actorSubagents.enable = true;};
     same = render.manifestOf withActor == render.manifestOf render.fp;
+    withQuota = render.fpWith {programs.pi.quotaWait.enable = true;};
+    sameQuota = render.manifestOf withQuota == render.manifestOf render.fp;
   in
     pkgs.runCommand "render-nix-only" {} (
       if withActor.programs.pi.extensions ? actor-subagents && same
-      then "touch $out"
+      then
+        if withQuota.programs.pi.extensions ? quota-wait && sameQuota
+        then "touch $out"
+        else "echo 'render-nix-only: the quota-wait entry changes the manifest' >&2; exit 1"
       else "echo 'render-nix-only: the actor-subagents entry changes the manifest' >&2; exit 1"
     );
 }

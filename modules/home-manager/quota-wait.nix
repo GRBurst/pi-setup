@@ -1,7 +1,8 @@
 # quota-wait (`programs.pi.quotaWait`): an extension that turns an exhausted subscription quota
 # window into a timed pause and resume. Off by default; on, its settings file
 # <agentDir>/quota-wait/settings.json (`settings` with `enabled = true`; the extension validates it
-# and reads it once per process). Nix-only: the render never maps it into the pi package.
+# and reads it once per process), and the registry entry `quota-wait`, loaded by children too. Nix-only:
+# the render never maps it into the pi package.
 {
   config,
   lib,
@@ -46,5 +47,14 @@ in {
     # One writer; literal text, so the checks read it back with fromJSON.
     home.file."${cfg.agentDir}/quota-wait/settings.json".text =
       builtins.toJSON (q.settings // {enabled = true;});
+
+    programs.pi.extensions.quota-wait = {
+      path = "${q.src}/extensions/quota-wait";
+      checkPath = "${q.src}/extensions/quota-wait/index.ts";
+      input = "pi-quota-wait";
+      # Children hit the same quota window;.
+      forChildren = true;
+      description = "Turns an exhausted subscription quota window with a known reset into a timed pause and resume: holds the failed turn, waits for the reset, resumes without an extra transcript message.";
+    };
   };
 }

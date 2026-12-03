@@ -108,8 +108,8 @@
       path = builtins.unsafeDiscardStringContext "${r.to}${lib.removePrefix r.from path}${entry}";
     };
   # Registry entries without a pi package route, never mapped even when the fixture enables them:
-  # the patched actor-subagents is a Nix build (AD20).
-  nixOnly = ["actor-subagents"];
+  # the patched actor-subagents is a Nix build, and quota-wait is Nix-only policy.
+  nixOnly = ["actor-subagents" "quota-wait"];
 
   # The manifest of an evaluated configuration `cfg` (F_P for the rendered file).
   manifestOf = cfg: let

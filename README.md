@@ -122,6 +122,7 @@ economics bridge (`homeModules.piEconomics`), the
 the patched actor-subagents (`programs.pi.actorSubagents`: a build of the upstream extension
 with the patches under `patches/pi-actor-subagents`; without it, an extension that needs its
 `globalThis.__subagentsApi_v1` finds none and says so),
+quota-wait (`programs.pi.quotaWait`: an exhausted subscription quota window with a known reset becomes a timed pause and resume; the extension has no `pi install` route here),
 and the settings link, seed and reclaim that `settings.manage` controls. The sandbox
 itself does not need Nix: without Nix, install ai-sandbox with its own installer
 (`scripts/install.sh install`); its `pi` profile runs this package.

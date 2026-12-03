@@ -12,9 +12,9 @@ package manifest and the settings seed, so both routes ship the same resource se
 ## Boundaries
 
 - Inputs: `nixpkgs` and `home-manager` (for the checks), the sandbox repository
-  `ai-sandbox` (its Home Manager module and the isolation wrapper), and four
-  extension sources pinned to revisions (one of them, `pi-actor-subagents`, built with
-  local patches). Consumers `follows` their own inputs.
+  `ai-sandbox` (its Home Manager module and the isolation wrapper), and five
+  extension sources (one of them, `pi-actor-subagents`, built with local patches; `pi-quota-wait`
+  pinned by the lock). Consumers `follows` their own inputs.
 - The repository imports no private layer and names none: a module that needs
   more declares an option, and the layer above sets it. Other layers import this
   one; there is no back edge.
@@ -40,6 +40,7 @@ render/                           the render fixture and `nix run .#render`
 modules/home-manager/             the Home Manager module (pi options, extension registry)
 modules/home-manager/economics-bridge.nix  the economics bridge (a path output)
 modules/home-manager/actor-subagents.nix   the patched actor-subagents (`programs.pi.actorSubagents`, Nix-only)
+modules/home-manager/quota-wait.nix       quota-wait (`programs.pi.quotaWait`, Nix-only; its source is the `pi-quota-wait` input)
 extensions/                       the extensions this repository carries (`static-working-indicator`, `web-search`)
 packages/pi-web/                  the pi-web package (Nix-only service)
 packages/actor-subagents/         the patched pi-actor-subagents build (`packages.<system>.actor-subagents`)
@@ -138,3 +139,7 @@ any other repository.
   says so. Its settings file is the one place children's extensions are named
   (`childExtensions`, from the registry's `forChildren`; with the economics bridge, the
   economics module's list).
+- **Quota-wait is Nix-only too.** `programs.pi.quotaWait` writes the extension's settings file and
+  registers it for children (`forChildren`); the render skips it like the actor. The extension
+  owns the keys and their validation: a check runs its own parser, with bare node, on the file
+  the module writes.

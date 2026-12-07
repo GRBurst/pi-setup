@@ -66,12 +66,10 @@ const anthropicStream = [
 
 const serve = (portFile) => {
   const server = createServer((req, res) => {
-    let body = "";
-    req.on("data", (chunk) => {
-      body += chunk;
-    });
+    // recorded on arrival, not at the body's end: a request whose body is still in flight is a request pi sent
+    record(process.env.SERVER_OUT, { method: req.method, url: req.url });
+    req.on("data", () => {});
     req.on("end", () => {
-      record(process.env.SERVER_OUT, { method: req.method, url: req.url, bytes: body.length });
       sse(res, req.url.includes("/messages") ? anthropicStream : openaiStream);
     });
   });

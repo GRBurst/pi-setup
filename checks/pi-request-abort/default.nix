@@ -47,6 +47,8 @@ in
       }}' >"$dir/agent/models.json"
       PI_CODING_AGENT_DIR=$dir/agent PROBE_OUT=$dir/probe.jsonl PROBE_MODE=$mode \
         timeout 120 "$pi" -p x --no-session -e ${./probe.mjs} --model "$model" </dev/null >"$dir/pi.log" 2>&1 || true
+      # a request pi sent in its last moment reaches the server before the kill
+      sleep 1
       kill "$server" 2>/dev/null || true
       wait "$server" 2>/dev/null || true
     }

@@ -1,5 +1,5 @@
 diff --git a/extensions/actor-subagents/api.ts b/extensions/actor-subagents/api.ts
-index dd636b8..360dc39 100644
+index dd636b8..86f464d 100644
 --- a/extensions/actor-subagents/api.ts
 +++ b/extensions/actor-subagents/api.ts
 @@ -45,6 +45,20 @@ export type ChildTool = {
@@ -112,7 +112,7 @@ index dd636b8..360dc39 100644
  		registerSpawnPolicy(fn) {
  			if (policy) throw new Error("a spawn policy is already registered");
  			policy = fn;
-@@ -183,13 +251,30 @@ function makeApi(initial: ApiDeps): InstalledApi {
+@@ -183,13 +251,32 @@ function makeApi(initial: ApiDeps): InstalledApi {
  				if (policy === fn) policy = undefined;
  			};
  		},
@@ -126,10 +126,12 @@ index dd636b8..360dc39 100644
  				} else l(e);
 -			}),
 +			});
-+			extra.add(l);
++			// a per-subscription wrapper: one function subscribed twice keeps its second subscription's events
++			const w = (e: ApiEvent) => l(e);
++			extra.add(w);
 +			return () => {
 +				off();
-+				extra.delete(l);
++				extra.delete(w);
 +			};
 +		},
 +		emit(e) {
@@ -348,10 +350,10 @@ index 0000000..7b53c01
 +});
 diff --git a/extensions/actor-subagents/policy-api.test.ts b/extensions/actor-subagents/policy-api.test.ts
 new file mode 100644
-index 0000000..45b8e31
+index 0000000..200aac7
 --- /dev/null
 +++ b/extensions/actor-subagents/policy-api.test.ts
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,135 @@
 +/**
 + * Local patch (request-hooks, policyApi 3): the API surface other extensions copy. The declarations below are
 + * checked by the type check (node's test runner strips types); the tests check the run-time surface.
@@ -475,6 +477,17 @@ index 0000000..45b8e31
 +	const seen = await unhandled(() => api.emit(events[2]));
 +	assert.deepEqual(seen, []);
 +	assert.deepEqual(got, [events[2]]);
++});
++
++test("emit: one function subscribed twice keeps its second subscription after the first unsubscribes", () => {
++	const api = installApi({ engine: new Engine(caps), retune: async () => {} }, fresh());
++	const seen: string[] = [];
++	const l = (e: ApiEvent) => void seen.push(e.type);
++	const offFirst = api.subscribe(l);
++	api.subscribe(l);
++	offFirst();
++	api.emit(usage);
++	assert.deepEqual(seen, ["usage"]);
 +});
 diff --git a/extensions/actor-subagents/request-hooks-sdk.test.ts b/extensions/actor-subagents/request-hooks-sdk.test.ts
 new file mode 100644
@@ -720,10 +733,10 @@ index 0000000..f80ccd7
 +});
 diff --git a/extensions/actor-subagents/request-hooks.test.ts b/extensions/actor-subagents/request-hooks.test.ts
 new file mode 100644
-index 0000000..0e5366f
+index 0000000..ea3bd3e
 --- /dev/null
 +++ b/extensions/actor-subagents/request-hooks.test.ts
-@@ -0,0 +1,868 @@
+@@ -0,0 +1,880 @@
 +/** Local patch (request-hooks, policyApi 3): the request hooks a spawn policy gives a child. */
 +import { test } from "node:test";
 +import assert from "node:assert/strict";
@@ -1350,6 +1363,7 @@ index 0000000..0e5366f
 +}
 +
 +test("pairing: every id issued gets exactly one usage; hooks and tool_result see only those", async () => {
++	const kinds = ["request", "response", "assistant", "user", "tool", "agent_end", "session_shutdown", "summaryBegin", "summaryEnd", "nested", "errorResponse"];
 +	for (let seed = 1; seed <= 200; seed++) {
 +		const r = rng(seed);
 +		const seen = new Set<string>();
@@ -1368,15 +1382,26 @@ index 0000000..0e5366f
 +			},
 +		});
 +		const steps: string[] = [];
++		let issuer: string | undefined; // the id of the latest assistant message_end
 +		const length = 1 + Math.floor(r() * 30);
 +		for (let k = 0; k < length; k++) {
-+			const step = ["request", "response", "assistant", "user", "tool", "agent_end", "session_shutdown"][Math.floor(r() * 7)];
++			const step = kinds[Math.floor(r() * kinds.length)];
 +			steps.push(step);
 +			if (step === "request") await x.request({}, r() < 0.5 ? {} : { signal: new AbortController().signal });
 +			else if (step === "response") await x.pi.fire("after_provider_response", response());
-+			else if (step === "assistant") await x.pi.fire("message_end", assistant({ input: 1 }));
-+			else if (step === "user") await x.pi.fire("message_end", { message: { role: "user" } });
-+			else if (step === "tool") await x.pi.fire("tool_result", { toolName: "bash", input: { command: "c" } });
++			else if (step === "errorResponse") await x.pi.fire("after_provider_response", response(r() < 0.5 ? 429 : 500));
++			else if (step === "assistant") {
++				await x.pi.fire("message_end", assistant({ input: 1 }));
++				const u = x.events.at(-1);
++				issuer = u?.type === "usage" ? u.requestId : undefined;
++			} else if (step === "user") await x.pi.fire("message_end", { message: { role: "user" } });
++			else if (step === "tool") {
++				await x.pi.fire("tool_result", { toolName: "bash", input: { command: "c" } });
++				const last = x.events.at(-1);
++				if (issuer !== undefined) assert.equal(last?.type === "tool_result" ? last.requestId : undefined, issuer, `seed ${seed}: ${steps}`);
++			} else if (step === "nested") await x.pi.fire("tool_result", { toolName: "bash", input: { command: "c" }, parentToolCallId: "p/1" });
++			else if (step === "summaryBegin") x.ext.summary.begin(r() < 0.5 ? undefined : new AbortController().signal);
++			else if (step === "summaryEnd") x.ext.summary.end(r() < 0.5 ? undefined : { input: 1 });
 +			else await x.pi.fire(step);
 +		}
 +		await x.pi.fire("agent_end");
@@ -1853,10 +1878,10 @@ index 0000000..a7f837f
 +}
 diff --git a/extensions/actor-subagents/request-policy.test.ts b/extensions/actor-subagents/request-policy.test.ts
 new file mode 100644
-index 0000000..df18983
+index 0000000..b097de2
 --- /dev/null
 +++ b/extensions/actor-subagents/request-policy.test.ts
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,135 @@
 +import { test } from "node:test";
 +import assert from "node:assert/strict";
 +import type { RequestInfo, SpawnPolicy } from "./api.ts";
@@ -1971,6 +1996,26 @@ index 0000000..df18983
 +	assert.equal("requestHooks" in specs[0], false);
 +	assert.equal("contextFiles" in specs[0], false);
 +	assert.equal(specs[0].systemPrompt, "p");
++});
++
++test("an afterResponse-only policy: createSession gets requestHooks with no beforeRequest (the summary stream still installs)", async () => {
++	const calls: unknown[] = [];
++	const { spawner, specs } = setup(() => ({
++		model: "a/b",
++		thinkingLevel: "low",
++		afterResponse(i: { name: string; requestId: string; status: number; headers: Record<string, string> }) {
++			calls.push(i);
++		},
++	}));
++	const r = await spawner.spawnAgent({ name: "w", systemPrompt: "p" }, "main");
++	assert.equal(r.ok, true, r.msg);
++	const spec = specs[0];
++	assert.ok(spec?.requestHooks, "an afterResponse-only policy gets no requestHooks");
++	assert.equal(spec.requestHooks.beforeRequest, undefined);
++	assert.equal("hookTimeoutMs" in spec.requestHooks, false);
++	const response = { name: "w", requestId: "r1", status: 429, headers: {} };
++	spec.requestHooks.afterResponse?.(response);
++	assert.deepEqual(calls, [response]);
 +});
 diff --git a/extensions/actor-subagents/spawner.ts b/extensions/actor-subagents/spawner.ts
 index 77dc853..1224d69 100644

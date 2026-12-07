@@ -126,7 +126,7 @@
           }
           {
             pi = pi-upstream.packages.${pkgs.stdenv.hostPlatform.system}.pi;
-            version = "1.7.0";
+            version = "1.8.0";
           }
         ];
       };

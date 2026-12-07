@@ -40,9 +40,9 @@
       url = "github:GRBurst/pi-quota-wait/v0.1.0";
       flake = false;
     };
-    # Check-only, never in a module or package: pi 1.7.0 (tag v1.7.0) from its own flake, for the
+    # Check-only, never in a module or package: pi 1.8.0 (tag v1.8.0) from its own flake, for the
     # pi-request-abort check, beside nixpkgs' pi-coding-agent.
-    pi-upstream.url = "github:earendil-works/pi/fb0fe823539f6d04850f6e34748c01f01f212e1f";
+    pi-upstream.url = "github:earendil-works/pi/867444aa64f64a5dd69efe74a620530fa5fd37ea";
   };
 
   outputs = {

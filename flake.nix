@@ -35,9 +35,9 @@
       flake = false;
     };
     # Turns an exhausted subscription quota window into a timed pause and resume
-    # (`programs.pi.quotaWait`); locked, never bumped blind.
+    # (`programs.pi.quotaWait`); pinned to a release tag, never bumped blind.
     pi-quota-wait = {
-      url = "github:GRBurst/pi-quota-wait";
+      url = "github:GRBurst/pi-quota-wait/v0.1.0";
       flake = false;
     };
     # Check-only, never in a module or package: pi 1.7.0 (tag v1.7.0) from its own flake, for the

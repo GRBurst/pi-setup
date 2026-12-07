@@ -146,15 +146,16 @@
     "pi-quota-wait": {
       "flake": false,
       "locked": {
-        "lastModified": 1795876054,
-        "narHash": "sha256-zN/GAwZDKXKTvkisxPjR9okcm/5JzW66yCF+0Ofcax0=",
+        "lastModified": 1796306279,
+        "narHash": "sha256-hu96KznJf/aBDuEJ9M7lwTzGffQG4OMtFPfY60tch/Y=",
         "owner": "GRBurst",
         "repo": "pi-quota-wait",
-        "rev": "bfd5a1d66c1d7ec2da12a670d2e2fe1788eb53ff",
+        "rev": "04098417d881910bdb7b56491ac0a1d46e68ae87",
         "type": "github"
       },
       "original": {
         "owner": "GRBurst",
+        "ref": "v0.1.0",
         "repo": "pi-quota-wait",
         "type": "github"
       }

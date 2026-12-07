@@ -163,7 +163,7 @@ itself does not need Nix: without Nix, install ai-sandbox with its own installer
 Inputs: `nixpkgs`, `home-manager` (both followed by consumers),
 `ai-sandbox`, and the extension sources `pi-question`, `pi-session-name`,
 `pi-claude-auth`, `pi-actor-subagents` (pinned by revision in the URL,
-`flake = false`) and `pi-quota-wait` (`flake = false`, pinned by the lock);
+`flake = false`) and `pi-quota-wait` (`flake = false`, pinned to the tag `v0.1.0`);
 `pi-upstream` (pi's own flake at a release revision) serves the checks only: only they and
 `nix flake archive` fetch it, and a consumer's lock gains its three nodes.
 The `ai-sandbox` input is `github:GRBurst/ai-sandbox`.

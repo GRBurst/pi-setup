@@ -14,7 +14,7 @@ package manifest and the settings seed, so both routes ship the same resource se
 - Inputs: `nixpkgs` and `home-manager` (for the checks), the sandbox repository
   `ai-sandbox` (its Home Manager module and the isolation wrapper), and five
   extension sources (one of them, `pi-actor-subagents`, built with local patches; `pi-quota-wait`
-  pinned by the lock). Consumers `follows` their own inputs.
+  pinned to the tag `v0.1.0`). Consumers `follows` their own inputs.
 - The repository imports no private layer and names none: a module that needs
   more declares an option, and the layer above sets it. Other layers import this
   one; there is no back edge.

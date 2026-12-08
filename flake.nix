@@ -3,9 +3,9 @@
 
   inputs = {
     # Pinned revisions; consumers `follows` their own.
-    nixpkgs.url = "github:NixOS/nixpkgs/58d0d3e9d527ca7263be6a45d1f86eacdc700dab";
+    nixpkgs.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
     home-manager = {
-      url = "github:nix-community/home-manager/5f5abf5eb8de62d954232f3797b5bf4505656b91";
+      url = "github:nix-community/home-manager/8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ai-sandbox = {
